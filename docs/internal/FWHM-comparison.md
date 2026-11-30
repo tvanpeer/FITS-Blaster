@@ -46,6 +46,8 @@ FWHM is not a single standardised measurement. Every tool makes different choice
 
 ## Mono and OSC cameras vs PixInsight SubframeSelector (2026-10-21, 2026-10-23)
 
+> **The PixInsight tables behind sets 1–9 are gone (2026-11-30).** The SubframeSelector and ImageAnalysis CSVs, star lists and debayered-run tables were deleted from `Test Data` when it was cleaned up; only the NGC 253 CDK14 tables in its `reference` folder are kept. The frames are all still there, so to recheck a set, run PixInsight on them again. The figures below stay as the record.
+
 Two mono sets, both with small stars: ASI294MM SHO (narrowband) and Rosette R/G/B (broadband). Set 3 is an OSC set with two exposure times (10 s and 180 s).
 
 ### Set 1: ASI294MM SHO

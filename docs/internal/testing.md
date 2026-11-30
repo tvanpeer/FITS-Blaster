@@ -464,6 +464,9 @@ fail on Gamma Cygni against these baselines. That is expected.
     the failure list shows old → new for every frame. Then run the
     PixInsight comparison on M31 (`scripts/compare.py "/Volumes/FITS Blaster/Test Data/M31/LIGHT"`
     after a CLI run there) and check the rank correlation didn't get worse.
+    `compare.py` needs `frames.csv` (the CLI export) and `SubframeSelector.csv`
+    in that folder; both were deleted in the clean-up of 2026-11-30, so export
+    them again first (SubframeSelector on the kept frames, Moffat β = 4).
 - **Updating:** `scripts/metric-baselines.py --update` prints how every metric
   changed per dataset and writes the new baselines plus
   `tests/baselines/baselines.json` (which build, commit and macOS made them).

@@ -47,6 +47,13 @@ All notable changes to FITS Blaster are recorded here.
 
 ---
 
+## 2026-11-30 — Test data cleaned up (Testing)
+
+- `Test Data` (outside the repo) no longer holds the PixInsight tables, star lists and FITS Blaster exports from the measurement work, nor `M31/POST` (IC 1805 masters). The 7 frames rejected after the baselines were made (Rosette R and B, ASI294MM) are back in their folders, so `Test Data` matches all 15 manifests again. The baseline copy is still APFS clones and passes `baseline-data.py verify`.
+- `docs/internal/FWHM-comparison.md` says the tables behind sets 1–9 are gone; `docs/internal/testing.md` says `compare.py` needs a fresh `frames.csv` and `SubframeSelector.csv` before the M31 comparison.
+
+---
+
 ## 2026-11-26 — Test VMs: macOS 27.2.1 and 27.3 beta 2 (Testing)
 
 - `fb-27` is rebuilt from macOS 27.2.1 (26B131) with a 120 GB disk; `fb-27-beta` from 27.3 beta 2 (26C5047e). Installer checksums matched. The VM smoke test with v1.24 (217) passed on both: no failures or warnings, metric baselines within tolerance.
