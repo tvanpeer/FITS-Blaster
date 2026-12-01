@@ -122,6 +122,24 @@ struct SessionChartData {
         return entries[lo...hi].filter { !$0.isRejected }
     }
 
+    // MARK: - Hover panel
+
+    /// The hover panel's content for chart frame number `frameNumber` (1-based); nil
+    /// outside the chart's frames.
+    @MainActor
+    func hoverInfo(atFrame frameNumber: Int, flaggedIDs: Set<UUID>) -> ChartHoverInfo? {
+        guard let entry = entry(atFrame: frameNumber) else { return nil }
+        var status = entry.filterGroup.rawValue
+        if entry.isRejected {
+            status += " · Rejected"
+        } else if flaggedIDs.contains(entry.id) {
+            status += " · Flagged"
+        }
+        return ChartHoverInfo(frameNumber: frameNumber, fileName: entry.fileName, statusLine: status,
+                              rows: ChartHoverInfo.rows(for: entry.metrics),
+                              emptyMessage: entry.errorMessage == nil ? "Not measured yet" : "Couldn't be measured")
+    }
+
     // MARK: - VoiceOver
 
     /// A metric value as VoiceOver reads it, with its unit: "3.2 px", "1200 ADU", "72".

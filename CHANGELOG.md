@@ -4,6 +4,14 @@ All notable changes to FITS Blaster are recorded here.
 
 ---
 
+## 2026-12-01 — Session chart: hover for a frame's measurements
+
+### Added
+- **Hover over the session chart** to see the frame under the pointer: its number and file name, its filter, whether it is flagged or rejected, and all its measurements (Score, FWHM, eccentricity, SNR, stars, sky background, PSF·S), in the formats of the status chips. Frames not measured yet say so. The panel follows the pointer, stays inside the window and hides while a range is dragged.
+- Moving the pointer redraws only the panel, not the chart's dots and bars. The panel's text is built in `ChartHoverInfo` (tests in `SessionChartDataTests`); the pointer layer (click, drag, hover) is now `ChartPointerLayer`.
+
+---
+
 ## 2026-11-20 — Better measurements, frames the right way up, faster network folders
 
 ### Changed

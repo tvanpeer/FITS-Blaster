@@ -15,6 +15,7 @@ import Charts
 /// - Dashed horizontal lines show the per-group median for the active metric.
 /// - Tap a dot to select that frame in the main viewer.
 /// - Drag across a range to select multiple frames and batch-reject them.
+/// - Hover to see the frame under the pointer: its name, filter, state and measurements.
 struct SessionChartView: View {
     @Environment(ImageStore.self) private var store
     @Environment(AppSettings.self) private var settings
@@ -278,26 +279,21 @@ private struct ChartBody: View {
             GeometryReader { geo in
                 dragHighlight(proxy: proxy, geo: geo)
 
-                Rectangle()
-                    .fill(.clear)
-                    .contentShape(Rectangle())
-                    .onTapGesture { location in
-                        handleTap(at: location, proxy: proxy, geo: geo)
-                    }
-                    .gesture(
-                        DragGesture(minimumDistance: 6)
-                            .onChanged { value in
-                                dragStartX   = value.startLocation.x
-                                dragCurrentX = value.location.x
-                            }
-                            .onEnded { value in
-                                handleDragEnd(start: value.startLocation.x,
-                                              end:   value.location.x,
-                                              proxy: proxy, geo: geo)
-                                dragStartX   = nil
-                                dragCurrentX = nil
-                            }
-                    )
+                // The pointer's layer is its own view: hovering changes only its state, so
+                // the chart's marks are not redrawn on every pointer move.
+                ChartPointerLayer(
+                    data: data, flaggedIDs: flaggedIDs, isDragging: dragStartX != nil,
+                    proxy: proxy, geo: geo,
+                    onTap: { location in handleTap(at: location, proxy: proxy, geo: geo) },
+                    onDragChanged: { startX, currentX in
+                        dragStartX   = startX
+                        dragCurrentX = currentX
+                    },
+                    onDragEnded: { startX, endX in
+                        handleDragEnd(start: startX, end: endX, proxy: proxy, geo: geo)
+                        dragStartX   = nil
+                        dragCurrentX = nil
+                    })
 
                 dragTooltip(proxy: proxy, geo: geo)
             }

@@ -149,6 +149,71 @@ struct SessionChartDataTests {
         #expect(data.flagCandidates(fromFrame: 1, toFrame: 2).isEmpty)
     }
 
+    // MARK: - Hover panel
+
+    @Test("Hover panel: frame number, file name, filter and every measurement, score first")
+    func hoverInfo() throws {
+        let a = entry(name: "A"), b = entry(name: "B")
+        b.metrics = FrameMetrics(fwhm: 3.24, eccentricity: 0.41, snr: 54.4, starCount: 1234,
+                                 qualityScore: 72, skyBackground: 1850, psfSignalWeight: 38.2)
+        let info = try #require(data([a, b]).hoverInfo(atFrame: 2, flaggedIDs: []))
+        #expect(info.frameNumber == 2)
+        #expect(info.fileName == "B.fits")
+        #expect(info.statusLine == "Ha")
+        #expect(info.rows.map(\.label) == ["Score", "FWHM", "Ecc", "SNR", "Stars", "Sky BG", "PSF·S"])
+        let metrics: [Metric] = [.qualityScore, .fwhm, .eccentricity, .snr, .starCount,
+                                 .skyBackground, .psfSignalWeight]
+        let expected = metrics.compactMap { metric in metric.value(from: b.metrics).map(metric.chipValue) }
+        #expect(expected.count == 7)
+        #expect(info.rows.map(\.value) == expected)
+        #expect(info.rows[1].value.hasSuffix(" px"))
+        #expect(info.rows[5].value.hasSuffix(" ADU"))
+    }
+
+    @Test("Hover panel: no frame outside the chart")
+    func hoverOutside() {
+        let chart = data([entry(), entry()])
+        #expect(chart.hoverInfo(atFrame: 0, flaggedIDs: []) == nil)
+        #expect(chart.hoverInfo(atFrame: 3, flaggedIDs: []) == nil)
+    }
+
+    @Test("Hover panel: flagged and rejected frames say so; rejected wins")
+    func hoverState() throws {
+        let flagged = entry("OIII"), rejected = entry(rejected: true), plain = entry()
+        let chart = data([flagged, rejected, plain])
+        let ids: Set<UUID> = [flagged.id, rejected.id]
+        #expect(try #require(chart.hoverInfo(atFrame: 1, flaggedIDs: ids)).statusLine == "OIII · Flagged")
+        #expect(try #require(chart.hoverInfo(atFrame: 2, flaggedIDs: ids)).statusLine == "Ha · Rejected")
+        #expect(try #require(chart.hoverInfo(atFrame: 3, flaggedIDs: ids)).statusLine == "Ha")
+    }
+
+    @Test("Hover panel: missing values are left out; a frame without metrics has a message")
+    func hoverMissing() throws {
+        let partial = entry(fwhm: nil), unmeasured = entry(), failed = entry()
+        unmeasured.metrics = nil
+        failed.metrics = nil
+        failed.errorMessage = "Unreadable"
+        let chart = data([partial, unmeasured, failed])
+        let rows = try #require(chart.hoverInfo(atFrame: 1, flaggedIDs: [])).rows
+        #expect(rows.map(\.label) == ["Score", "Ecc", "SNR", "Stars"])
+        let first = try #require(chart.hoverInfo(atFrame: 2, flaggedIDs: []))
+        #expect(first.rows.isEmpty)
+        #expect(first.emptyMessage == "Not measured yet")
+        #expect(try #require(chart.hoverInfo(atFrame: 3, flaggedIDs: [])).emptyMessage == "Couldn't be measured")
+    }
+
+    @Test("Hover panel: a frame without stars shows its count and score 0; metrics off: no score")
+    func hoverNoStarsAndMetricsOff() {
+        let noStars = FrameMetrics(fwhm: nil, eccentricity: nil, snr: nil, starCount: 3,
+                                   qualityScore: 0, skyBackground: 900, psfSignalWeight: nil)
+        #expect(ChartHoverInfo.rows(for: noStars).map(\.label) == ["Score", "Stars", "Sky BG"])
+        #expect(ChartHoverInfo.rows(for: noStars).first?.value == Metric.qualityScore.chipValue(from: 0))
+        let metricsOff = FrameMetrics(fwhm: nil, eccentricity: nil, snr: nil, starCount: nil,
+                                      qualityScore: 0, skyBackground: 900, psfSignalWeight: 12)
+        #expect(ChartHoverInfo.rows(for: metricsOff).map(\.label) == ["Sky BG", "PSF·S"])
+        #expect(ChartHoverInfo.rows(for: nil).isEmpty)
+    }
+
     // MARK: - VoiceOver
 
     private func number(_ v: Double, digits: Int) -> String {
