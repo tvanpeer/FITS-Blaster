@@ -16,6 +16,7 @@ import Charts
 /// - Tap a dot to select that frame in the main viewer.
 /// - Drag across a range to select multiple frames and batch-reject them.
 /// - Hover to see the frame under the pointer: its name, filter, state and measurements.
+/// - Zoom with the header buttons, a pinch or ⌘ + scroll; scroll sideways when zoomed in.
 struct SessionChartView: View {
     @Environment(ImageStore.self) private var store
     @Environment(AppSettings.self) private var settings
@@ -28,12 +29,15 @@ struct SessionChartView: View {
     /// The chart's frames, points and medians, rebuilt from the store when they can have
     /// changed — not read from every frame while drawing (performance audit P3).
     @State private var data = SessionChartData()
+    /// The zoomed-in part of the x-axis; nil shows every frame. Reset when folders are
+    /// opened or removed; kept when the metric, bars/dots or folder chips change.
+    @State private var zoom: ChartZoom?
 
     // MARK: - Body
 
     var body: some View {
         VStack(spacing: 0) {
-            ChartHeader(selectedMetric: $selectedMetric)
+            ChartHeader(selectedMetric: $selectedMetric, zoom: $zoom, frameCount: data.entries.count)
             if store.isMultiFolder {
                 Divider()
                 FolderFilterStrip(selectedFolderPaths: $selectedFolderPaths)
@@ -42,12 +46,13 @@ struct SessionChartView: View {
             if data.points.isEmpty {
                 ChartPlaceholder(selectedMetric: selectedMetric)
             } else {
-                ChartBody(data: data, selectedMetric: selectedMetric)
+                ChartBody(data: data, selectedMetric: selectedMetric, zoom: $zoom)
             }
         }
         .background(.background)
         .onChange(of: store.activeFolderPaths) { _, newPaths in
             selectedFolderPaths = selectedFolderPaths.filter { newPaths.contains($0) }
+            zoom = nil
         }
         // Rebuilt when the lists, the metric or the folder selection change…
         .onAppear { rebuild() }
@@ -76,6 +81,8 @@ struct SessionChartView: View {
 
 private struct ChartHeader: View {
     @Binding var selectedMetric: Metric
+    @Binding var zoom: ChartZoom?
+    let frameCount: Int
     @Environment(AppSettings.self) private var settings
     @Environment(ImageStore.self) private var store
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
@@ -109,6 +116,8 @@ private struct ChartHeader: View {
             .controlSize(.mini)
             .help(settings.chartUseBars ? "Switch to dots" : "Switch to bars")
 
+            ChartZoomButtons(zoom: $zoom, frameCount: frameCount)
+
             Spacer()
 
             ForEach(store.activeFilterGroups) { group in
@@ -122,37 +131,6 @@ private struct ChartHeader: View {
         }
         .padding(.horizontal)
         .padding(.vertical, 5)
-    }
-}
-
-// MARK: - FolderFilterStrip
-
-private struct FolderFilterStrip: View {
-    @Binding var selectedFolderPaths: Set<String>
-    @Environment(ImageStore.self) private var store
-
-    var body: some View {
-        WrappingChips(spacing: 4) {
-            FilterChip(label: "All", colour: .accentColor,
-                       isSelected: selectedFolderPaths.isEmpty) {
-                selectedFolderPaths = []
-            }
-            ForEach(store.activeFolderPaths, id: \.self) { path in
-                let displayName = store.groupedByFolderAndFilter
-                    .first { $0.folderPath == path }?.folderDisplayName ?? path
-                FilterChip(label: displayName.isEmpty ? "Root" : displayName,
-                           colour: .accentColor,
-                           isSelected: selectedFolderPaths.contains(path)) {
-                    if selectedFolderPaths.contains(path) {
-                        selectedFolderPaths.remove(path)
-                    } else {
-                        selectedFolderPaths.insert(path)
-                    }
-                }
-            }
-        }
-        .padding(.horizontal)
-        .padding(.vertical, 4)
     }
 }
 
@@ -186,6 +164,8 @@ private struct ChartBody: View {
     /// The frames, points, medians and y-range, built by `SessionChartData.make`.
     let data: SessionChartData
     let selectedMetric: Metric
+    /// The zoomed-in part of the x-axis; nil shows every frame.
+    @Binding var zoom: ChartZoom?
 
     @Environment(ImageStore.self) private var store
     @Environment(AppSettings.self) private var settings
@@ -209,6 +189,10 @@ private struct ChartBody: View {
         let useBars = settings.chartUseBars
         let rejectedOpacity = settings.rejectedDotOpacity, dimmedOpacity = settings.dimmedDotOpacity
         let showsShapes = differentiateWithoutColor && !useBars  // shapes for dots only, not bars
+        // Zoomed in, only the visible frames are drawn (two binary searches, not a pass).
+        let xDomain = zoom?.domain(frameCount: data.entries.count)
+            ?? ChartZoom.fullDomain(frameCount: data.entries.count)
+        let shownPoints = data.points[zoom == nil ? data.points.indices : data.pointRange(in: xDomain)]
         Chart {
             ForEach(data.medians, id: \.group) { item in
                 RuleMark(y: .value("Median", item.median))
@@ -216,7 +200,7 @@ private struct ChartBody: View {
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [5, 4]))
             }
 
-            ForEach(data.points, id: \.entry.id) { item in
+            ForEach(shownPoints, id: \.entry.id) { item in
                 let isCursor = item.entry.id == selectedID
                 let state = SessionChartData.DotState(
                     isCursor: isCursor,
@@ -230,14 +214,14 @@ private struct ChartBody: View {
 
                 if useBars {
                     BarMark(
-                        x: .value("Frame", item.index + 1),
+                        x: .value("Frame", Double(item.index + 1)),
                         y: .value(selectedMetric.displayName, item.value)
                     )
                     .foregroundStyle(colour)
                     .opacity(opacity)
                 } else if showsShapes {
                     PointMark(
-                        x: .value("Frame", item.index + 1),
+                        x: .value("Frame", Double(item.index + 1)),
                         y: .value(selectedMetric.displayName, item.value)
                     )
                     .foregroundStyle(colour)
@@ -246,7 +230,7 @@ private struct ChartBody: View {
                     .opacity(opacity)
                 } else {
                     PointMark(
-                        x: .value("Frame", item.index + 1),
+                        x: .value("Frame", Double(item.index + 1)),
                         y: .value(selectedMetric.displayName, item.value)
                     )
                     .foregroundStyle(colour)
@@ -256,18 +240,22 @@ private struct ChartBody: View {
             }
         }
         .chartXAxis {
-            AxisMarks(values: .automatic(desiredCount: 10)) { value in
+            AxisMarks(values: .stride(by: ChartZoom.axisStride(
+                visibleLength: xDomain.upperBound - xDomain.lowerBound))) { value in
                 AxisGridLine().foregroundStyle(.secondary.opacity(0.25))
                 AxisValueLabel {
-                    if let i = value.as(Int.self) {
-                        Text("\(i)").scaledFont(size: 9)
+                    if let x = value.as(Double.self) {
+                        Text(Metric.wholeNumberText(x)).scaledFont(size: 9)
                     }
                 }
             }
         }
         // Points sit at their frame's index in data.entries; frames without a value
         // (still processing, no stars) have no point but still take a place (CODE_AUDIT §5.9).
-        .chartXScale(domain: 0...max(2, data.entries.count + 1))
+        // The x-axis is a Double so a zoomed chart can start between frames.
+        .chartXScale(domain: xDomain)
+        // Zoomed in, a dot or bar cut by the edge stays inside the plot.
+        .chartPlotStyle { $0.clipped() }
         .chartYScale(domain: data.yDomain)
         .chartYAxis {
             AxisMarks(values: .automatic(desiredCount: 4)) { _ in
@@ -283,7 +271,7 @@ private struct ChartBody: View {
                 // the chart's marks are not redrawn on every pointer move.
                 ChartPointerLayer(
                     data: data, flaggedIDs: flaggedIDs, isDragging: dragStartX != nil,
-                    proxy: proxy, geo: geo,
+                    zoom: $zoom, proxy: proxy, geo: geo,
                     onTap: { location in handleTap(at: location, proxy: proxy, geo: geo) },
                     onDragChanged: { startX, currentX in
                         dragStartX   = startX
@@ -301,6 +289,14 @@ private struct ChartBody: View {
         // VoiceOver: one element with a summary and an audio graph that steps through the
         // frames. The click-and-drag layer is for the pointer only; with VoiceOver frames are
         // selected in the sidebar (step 10a).
+        // Zoomed in, arrow keys that move the selection past the edge scroll the chart to it,
+        // in one jump.
+        .onChange(of: selectedID) { _, newID in
+            guard let current = zoom, let newID,
+                  let frame = data.frameNumber(of: newID) else { return }
+            let revealed = current.revealing(frame: frame, frameCount: data.entries.count)
+            if revealed != current { zoom = revealed }
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Session chart, \(selectedMetric.displayName)")
         .accessibilityValue(data.accessibilitySummary(metric: selectedMetric))
@@ -342,9 +338,7 @@ private struct ChartBody: View {
     // MARK: - Gesture handlers
 
     private func handleTap(at location: CGPoint, proxy: ChartProxy, geo: GeometryProxy) {
-        guard let plotFrame = proxy.plotFrame else { return }
-        let xInPlot = location.x - geo[plotFrame].minX
-        guard let frameNumber: Int = proxy.value(atX: xInPlot, as: Int.self),
+        guard let frameNumber = proxy.frameNumber(atOverlayX: location.x, in: geo),
               let entry = data.entry(atFrame: frameNumber) else { return }
         store.selectedEntry = entry
     }
@@ -352,10 +346,9 @@ private struct ChartBody: View {
     // MARK: - Drag tooltip
 
     private func hoveredInfo(proxy: ChartProxy, geo: GeometryProxy) -> (label: String, x: CGFloat)? {
-        guard let currentX = dragCurrentX, let plotFrame = proxy.plotFrame else { return nil }
-        let plotRect = geo[plotFrame]
-        let xInPlot = currentX - plotRect.minX
-        guard let frameNumber: Int = proxy.value(atX: xInPlot, as: Int.self),
+        guard let currentX = dragCurrentX, let plotRect = proxy.plotRect(in: geo),
+              let frameNumber = proxy.frameNumber(
+                  atOverlayX: min(max(currentX, plotRect.minX), plotRect.maxX), in: geo),
               let entry = data.entry(atFrame: frameNumber),
               let value = selectedMetric.value(from: entry.metrics) else { return nil }
         let label = "\(selectedMetric.shortLabel): \(selectedMetric.formattedValue(value))"
@@ -380,13 +373,13 @@ private struct ChartBody: View {
 
     private func handleDragEnd(start: CGFloat, end: CGFloat,
                                proxy: ChartProxy, geo: GeometryProxy) {
-        guard abs(end - start) > 6, let plotFrame = proxy.plotFrame else { return }
-        let plotRect = geo[plotFrame]
-        let minX = min(start, end) - plotRect.minX
-        let maxX = max(start, end) - plotRect.minX
+        guard abs(end - start) > 6, let plotRect = proxy.plotRect(in: geo) else { return }
+        // Kept inside the plot: zoomed in, a drag past the edge doesn't reach hidden frames.
+        let minX = max(plotRect.minX, min(start, end))
+        let maxX = min(plotRect.maxX, max(start, end))
 
-        guard let startFrame: Int = proxy.value(atX: minX, as: Int.self),
-              let endFrame:   Int = proxy.value(atX: maxX, as: Int.self) else { return }
+        guard let startFrame = proxy.frameNumber(atOverlayX: minX, in: geo),
+              let endFrame   = proxy.frameNumber(atOverlayX: maxX, in: geo) else { return }
 
         let candidates = data.flagCandidates(fromFrame: startFrame, toFrame: endFrame)
         guard !candidates.isEmpty else { return }

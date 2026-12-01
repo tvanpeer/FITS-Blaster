@@ -122,6 +122,34 @@ struct SessionChartData {
         return entries[lo...hi].filter { !$0.isRejected }
     }
 
+    // MARK: - Zoom
+
+    /// The positions in `points` drawn when the chart shows `domain` (x = frame number): the
+    /// points inside it plus one on each side, so a dot or bar cut by the edge is drawn up to
+    /// it. The points are in frame order, so this is two binary searches, not a pass over all.
+    func pointRange(in domain: ClosedRange<Double>) -> Range<Int> {
+        // Position of the first point whose x (= index + 1) is past `x`: at or right of it
+        // when `orAt`, strictly right otherwise.
+        func firstPoint(after x: Double, orAt: Bool) -> Int {
+            var lo = 0, hi = points.count
+            while lo < hi {
+                let mid = (lo + hi) / 2
+                let pointX = Double(points[mid].index + 1)
+                if orAt ? pointX < x : pointX <= x { lo = mid + 1 } else { hi = mid }
+            }
+            return lo
+        }
+        let start = max(0, firstPoint(after: domain.lowerBound, orAt: true) - 1)
+        let end = min(points.count, firstPoint(after: domain.upperBound, orAt: false) + 1)
+        return start < end ? start..<end : 0..<0
+    }
+
+    /// The chart frame number (1-based) of the frame with `id`; nil when it isn't in the chart.
+    @MainActor
+    func frameNumber(of id: UUID) -> Int? {
+        entries.firstIndex { $0.id == id }.map { $0 + 1 }
+    }
+
     // MARK: - Hover panel
 
     /// The hover panel's content for chart frame number `frameNumber` (1-based); nil

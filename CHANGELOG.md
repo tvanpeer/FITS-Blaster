@@ -4,6 +4,19 @@ All notable changes to FITS Blaster are recorded here.
 
 ---
 
+## 2026-12-01 — Session chart: zoom and scroll
+
+### Added
+- **Zoom the session chart** to pull apart dots that overlap in a long session: the zoom out, zoom in and Show All buttons in the chart's header, a pinch on the trackpad or ⌘ + scroll wheel (around the pointer). Each step shows 1.5 × fewer or more frames, down to 20 across the width.
+- **Scroll sideways** through a zoomed chart with two fingers on the trackpad or ⇧ + scroll wheel. When the arrow keys move the selection past the edge, the chart jumps to it.
+- The zoom is kept when switching metric, bars/dots or folder chips, and reset when folders are opened or removed. The y-axis keeps the range of the whole session. Hover, click and drag work on what's visible; a drag stops at the chart's edge.
+
+### Changed
+- Zoomed in, the chart draws only the visible frames (the x-axis is now a Double, frame n at x = n), so scrolling redraws few marks. Zoom and scroll maths in `ChartZoom` and `ChartScrollInterpreter` (tests in `ChartZoomTests`); scroll and pinch events reach the chart through `ChartEventMonitor`, a local event monitor active only while the pointer is over the chart, because the pointer layer on top of the chart would otherwise take them. `FolderFilterStrip` moved to its own file, unchanged.
+- Tested with a trackpad; the scroll-wheel path has unit tests but hasn't been tried with a real wheel yet.
+
+---
+
 ## 2026-12-01 — Session chart: hover for a frame's measurements
 
 ### Added
