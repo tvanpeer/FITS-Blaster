@@ -80,6 +80,12 @@ All notable changes to FITS Blaster are recorded here.
 
 ---
 
+## 2026-12-02 — Plan: reopen folders after an update (Docs)
+
+- `docs/internal/reopen-after-update-plan.md`: how FITS Blaster could reopen the folders, flagged frames and current frame after a Sparkle or App Store update (save at every quit, restore only when the build number changed). On hold; nothing built.
+
+---
+
 ## 2026-11-30 — Test data cleaned up (Testing)
 
 - `Test Data` (outside the repo) no longer holds the PixInsight tables, star lists and FITS Blaster exports from the measurement work, nor `M31/POST` (IC 1805 masters). The 7 frames rejected after the baselines were made (Rosette R and B, ASI294MM) are back in their folders, so `Test Data` matches all 15 manifests again. The baseline copy is still APFS clones and passes `baseline-data.py verify`.
