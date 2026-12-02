@@ -169,6 +169,9 @@
             font-size: 0.9rem;
         }
 
+        /* A table wider than a phone scrolls sideways in its box; the page doesn't. */
+        .table-scroll { overflow-x: auto; }
+
         th {
             text-align: left;
             color: #c8c8e0;
@@ -238,6 +241,14 @@
             font-size: 0.875rem;
         }
         .site-nav-links a:hover { color: #e8e8f0; }
+        /* Phones: the name on its own row and the links wrapping below it, so the menu
+           never makes the page wider than the screen. Not sticky there: it is taller. */
+        @media (max-width: 600px) {
+            .site-nav { padding: 0 16px; position: static; }
+            .site-nav-inner { flex-wrap: wrap; height: auto; padding: 10px 0 8px; row-gap: 6px; }
+            .site-nav-brand { width: 100%; }
+            .site-nav-links { flex-wrap: wrap; gap: 6px 18px; width: 100%; min-width: 0; }
+        }
     </style>
 </head>
 <body>
@@ -405,13 +416,13 @@ D           =  √(C² + S₂²)
 
     <p>Each metric is converted to a normalised sub-score <strong>s ∈ [0, 1]</strong>:</p>
 
-    <table>
+    <div class="table-scroll"><table>
         <tr><th>Metric</th><th>Weight</th><th>Ideal</th><th>Bad at</th><th>Formula</th></tr>
         <tr><td>FWHM</td><td>35&nbsp;%</td><td>≤&nbsp;2&nbsp;px</td><td>≥&nbsp;7&nbsp;px</td><td><code>clamp(1 − (FWHM − 2) / 5, 0, 1)</code></td></tr>
         <tr><td>Eccentricity</td><td>35&nbsp;%</td><td>0</td><td>≥&nbsp;0.9</td><td><code>clamp(1 − e / 0.9, 0, 1)</code></td></tr>
         <tr><td>SNR</td><td>20&nbsp;%</td><td>≥&nbsp;20&nbsp;000</td><td>≤&nbsp;100</td><td><code>clamp(log₁₀(SNR / 100) / log₁₀(200), 0, 1)</code></td></tr>
         <tr><td>Star count</td><td>10&nbsp;%</td><td>≥&nbsp;500</td><td>0</td><td><code>clamp(log₁₀(n + 1) / log₁₀(501), 0, 1)</code></td></tr>
-    </table>
+    </table></div>
 
     <p>Star count and SNR use a <strong>log scale</strong>, so a frame with half the stars or half the light loses a fixed number of points rather than most of them. Eccentricity scores 0 only at 0.9, where star trails measure: normal frames measure about 0.4 (mono) to 0.5 (colour cameras).</p>
 
@@ -428,13 +439,13 @@ D           =  √(C² + S₂²)
 
     <p>The quality badge on each thumbnail is coloured by the <strong>worst detected problem</strong>, independent of the score:</p>
 
-    <table>
+    <div class="table-scroll"><table>
         <tr><th>Colour</th><th>Condition</th></tr>
         <tr><td><strong style="color:#ff5555;">Red</strong></td><td>Eccentricity &gt;&nbsp;0.65 (trailing), or FWHM &gt;&nbsp;1.5&nbsp;× group median (focus failure)</td></tr>
         <tr><td><strong style="color:#d98c00;">Amber</strong></td><td>Star count &lt;&nbsp;40&nbsp;% of group median (&lt;&nbsp;30&nbsp;% for narrowband filters), or fewer than 10 stars</td></tr>
         <tr><td><strong style="color:#44cc66;">Green</strong></td><td>No problem detected and score is in the top third of the filter group</td></tr>
         <tr><td><strong style="color:#8c8c8c;">Grey</strong></td><td>No problem detected, not in top third</td></tr>
-    </table>
+    </table></div>
 
     <p>Group medians are computed separately for each filter group (Hα, OIII, etc.) so that narrowband frames with naturally lower star counts are not unfairly compared against broadband frames. In a group with fewer than 3 frames, the median says too little, so only the trailing and fewer-than-10-stars badges apply there.</p>
     <p>Badges appear in Geek mode, where the metrics are measured. With macOS <strong>Differentiate without color</strong> on, top-third badges also show a ★.</p>

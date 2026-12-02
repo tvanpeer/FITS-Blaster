@@ -80,6 +80,14 @@ All notable changes to FITS Blaster are recorded here.
 
 ---
 
+## 2026-12-02 — Website: menu and tables at phone width (Website)
+
+- **The top menu fits a phone.** At up to 600 px it no longer made every page wider than the screen (467 px in a 375 px view, so content was cut off on the right): the name sits on its own row and the links wrap below it. It isn't sticky there, as it is taller; desktop is unchanged. Same CSS on all eight pages.
+- **The tables on the FAQ and Scores pages** scroll sideways in their own box when a phone is too narrow for them (`.table-scroll`), instead of widening the page.
+- Checked at 375 px in a 390 px frame (headless Chrome windows don't go below about 500 px, so a 390 px window gives the wrong result): no page is wider than the screen.
+
+---
+
 ## 2026-12-02 — Plan: reopen folders after an update (Docs)
 
 - `docs/internal/reopen-after-update-plan.md`: how FITS Blaster could reopen the folders, flagged frames and current frame after a Sparkle or App Store update (save at every quit, restore only when the build number changed). On hold; nothing built.

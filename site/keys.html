@@ -178,6 +178,14 @@
             font-size: 0.875rem;
         }
         .site-nav-links a:hover { color: #e8e8f0; }
+        /* Phones: the name on its own row and the links wrapping below it, so the menu
+           never makes the page wider than the screen. Not sticky there: it is taller. */
+        @media (max-width: 600px) {
+            .site-nav { padding: 0 16px; position: static; }
+            .site-nav-inner { flex-wrap: wrap; height: auto; padding: 10px 0 8px; row-gap: 6px; }
+            .site-nav-brand { width: 100%; }
+            .site-nav-links { flex-wrap: wrap; gap: 6px 18px; width: 100%; min-width: 0; }
+        }
     </style>
 </head>
 <body>

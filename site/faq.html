@@ -201,6 +201,9 @@
             font-size: 0.9rem;
         }
 
+        /* A table wider than a phone scrolls sideways in its box; the page doesn't. */
+        .table-scroll { overflow-x: auto; }
+
         th {
             text-align: left;
             color: #c8c8e0;
@@ -267,6 +270,14 @@
             font-size: 0.875rem;
         }
         .site-nav-links a:hover { color: #e8e8f0; }
+        /* Phones: the name on its own row and the links wrapping below it, so the menu
+           never makes the page wider than the screen. Not sticky there: it is taller. */
+        @media (max-width: 600px) {
+            .site-nav { padding: 0 16px; position: static; }
+            .site-nav-inner { flex-wrap: wrap; height: auto; padding: 10px 0 8px; row-gap: 6px; }
+            .site-nav-brand { width: 100%; }
+            .site-nav-links { flex-wrap: wrap; gap: 6px 18px; width: 100%; min-width: 0; }
+        }
     </style>
 </head>
 <body>
@@ -611,7 +622,7 @@
             <p><strong>Dot colour — filter group</strong><br>
             Each dot is coloured by its filter group. This lets you compare filters side by side and immediately see whether a quality dip is filter-specific or affects the whole session.</p>
 
-            <table style="border-collapse:collapse;margin:10px 0 16px;font-size:0.9em;width:100%">
+            <div class="table-scroll"><table style="border-collapse:collapse;margin:10px 0 16px;font-size:0.9em;width:100%">
                 <thead>
                     <tr style="text-align:left;border-bottom:1px solid #2a2a4a">
                         <th style="padding:5px 12px 5px 0">Filter</th>
@@ -634,7 +645,7 @@
                     <tr><td style="padding:4px 12px 4px 0">Quad-NB</td><td style="padding:4px 12px 4px 0;color:#aaa">Gold</td><td><span style="display:inline-block;width:28px;height:12px;border-radius:3px;background:#E6BD14"></span></td></tr>
                     <tr><td style="padding:4px 12px 4px 0">Unfiltered</td><td style="padding:4px 12px 4px 0;color:#aaa">Mid grey</td><td><span style="display:inline-block;width:28px;height:12px;border-radius:3px;background:#808080"></span></td></tr>
                 </tbody>
-            </table>
+            </table></div>
 
             <p><strong>Dashed horizontal lines — per-group medians</strong><br>
             A dashed line is drawn at the median value of the active metric for each filter group. Use it as a reference: dots noticeably above or below the dashed line for their group are outliers worth inspecting.</p>
@@ -779,23 +790,23 @@
             <p>Measured with FITS Blaster 1.24 on two Macs, images on the internal SSD, with the default settings (display size 1024, memory limit 50&nbsp;%). The disk cache was cleared and FITS Blaster restarted before each run; each time is the middle of three runs, from opening the folder until every frame is loaded, measured and rendered.</p>
 
             <p><strong>MacBook Air M1, 16 GB — 592 colour frames (IMX571 one-shot colour, 6224 × 4168), 51.9 MB each, 30.7 GB in total:</strong></p>
-            <table>
+            <div class="table-scroll"><table>
                 <tr><th>Mode</th><th>Time</th><th>Peak memory</th><th>Memory after loading</th></tr>
                 <tr><td>Greyscale + Simple mode</td><td>11.3 s</td><td>1.3 GB</td><td>0.5 GB</td></tr>
                 <tr><td>Greyscale + Geek mode</td><td>19.2 s</td><td>2.0 GB</td><td>0.6 GB</td></tr>
                 <tr><td>Colour + Simple mode</td><td>14.6 s</td><td>3.5 GB</td><td>2.2 GB</td></tr>
                 <tr><td>Colour + Geek mode</td><td>25.4 s</td><td>4.3 GB</td><td>2.3 GB</td></tr>
-            </table>
+            </table></div>
 
             <p><strong>MacBook Air M1, 16 GB — 464 greyscale frames (IMX585 mono, 3856 × 2180), 16.8 MB each, 7.8 GB in total:</strong></p>
-            <table>
+            <div class="table-scroll"><table>
                 <tr><th>Mode</th><th>Time</th><th>Peak memory</th><th>Memory after loading</th></tr>
                 <tr><td>Simple mode</td><td>6.8 s</td><td>0.6 GB</td><td>0.4 GB</td></tr>
                 <tr><td>Geek mode</td><td>9.2 s</td><td>0.8 GB</td><td>0.4 GB</td></tr>
-            </table>
+            </table></div>
 
             <p><strong>Mac Studio M1 Ultra, 64 GB — the same two sets:</strong></p>
-            <table>
+            <div class="table-scroll"><table>
                 <tr><th>Frames and mode</th><th>Time, internal SSD</th><th>Time, external SSD</th><th>Peak memory</th><th>Memory after loading</th></tr>
                 <tr><td>592 colour, greyscale + Simple</td><td>6.7 s</td><td>9.0 s</td><td>1.3 GB</td><td>0.5 GB</td></tr>
                 <tr><td>592 colour, greyscale + Geek</td><td>6.8 s</td><td>9.1 s</td><td>3.7 GB</td><td>0.6 GB</td></tr>
@@ -803,7 +814,7 @@
                 <tr><td>592 colour, colour + Geek</td><td>7.6 s</td><td>9.5 s</td><td>6.2 GB</td><td>2.3 GB</td></tr>
                 <tr><td>464 mono, Simple</td><td>2.7 s</td><td>3.1 s</td><td>0.9 GB</td><td>0.4 GB</td></tr>
                 <tr><td>464 mono, Geek</td><td>3.1 s</td><td>3.5 s</td><td>1.0 GB</td><td>0.4 GB</td></tr>
-            </table>
+            </table></div>
             <p>The external SSD is connected over Thunderbolt; memory figures are from the internal SSD.</p>
 
             <p>What sets the pace differs per Mac. On the MacBook Air the SSD does in greyscale + Simple mode (2.7&nbsp;GB per second); in Geek and colour mode the processor does, while the graphics chip still has room to spare. On the Mac Studio the disk sets the pace in every mode: with 20 processor cores, the measuring and the colour rendering happen while the files are still being read, so Geek and colour add less than a second. Colour mode keeps both the greyscale and the colour image of each frame, which is why it uses more memory.</p>
