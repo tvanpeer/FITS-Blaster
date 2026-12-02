@@ -7,6 +7,9 @@ import SwiftUI
 
 /// Play/pause button with a speed slider, shown in the toolbar.
 struct PlaybackControls: View {
+    /// In the compact toolbar the button shows its icon only.
+    var compact = false
+
     @Environment(ImageStore.self) private var store
     @Environment(ViewerState.self) private var viewer
     @Environment(AppSettings.self) private var settings
@@ -25,6 +28,7 @@ struct PlaybackControls: View {
                 viewer.startPlayback(store: store, settings: settings)
             }
         }
+        .toolbarLabel(compact: compact)
         .disabled(store.selectedEntry == nil)
         .tooltip(viewer.isPlaying
                  ? "Pause slideshow (\(AppSettings.displayString(for: settings.playPauseKey)))"

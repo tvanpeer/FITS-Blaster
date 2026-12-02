@@ -4,6 +4,15 @@ All notable changes to FITS Blaster are recorded here.
 
 ---
 
+## 2026-12-02 — Toolbar: icons instead of cut-off labels in a narrow window
+
+### Changed
+- **When the toolbar is too narrow for its labels, every button shows its icon only**, instead of labels cut to "Open Fol…", "(De)fl…" or "…". With enough room it looks as before. Tooltips and VoiceOver keep the titles. The labels need about 913 pt in Geek mode (975 with "N flagged"), so a window under about 1390–1450 pt, such as on a 13" MacBook Air, used to cut them; Simple mode needs 755 pt.
+- "Open Folder…", "Reset" and "Cancel" get an icon for the narrow toolbar (`folder`, `xmark.circle`, `stop.circle`); in the wide one they stay text-only.
+- The buttons moved to `ToolbarRow`; `FITSToolbar` shows it with labels or `compact` through `ViewThatFits` and keeps the sheets and the Open Folder flow. `toolbarLabel(compact:)` picks the label style; `PlaybackControls(compact:)` for the Play button.
+
+---
+
 ## 2026-12-02 — Settings: the skip-folder hint on one line
 
 ### Changed
