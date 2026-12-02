@@ -4,6 +4,14 @@ All notable changes to FITS Blaster are recorded here.
 
 ---
 
+## 2026-12-02 — Settings: the skip-folder hint on one line
+
+### Changed
+- **Settings → Files & Folders → "Skip folders named"**: the hint "Type name and press Return to add" is now placeholder text inside the field. A form showed the field's title as a label beside it, where the hint wrapped onto two lines. VoiceOver reads the field as "Folder name to skip".
+- `SubfolderExclusionField` moved unchanged into its own file; `SettingsView.swift` is 53 lines shorter (the lint baseline records the new length).
+
+---
+
 ## 2026-12-02 — Session chart: keys, and the mouse wheel
 
 ### Added
