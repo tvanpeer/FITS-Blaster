@@ -203,6 +203,10 @@
 
         /* A table wider than a phone scrolls sideways in its box; the page doesn't. */
         .table-scroll { overflow-x: auto; }
+        /* On a phone, tables that scroll anyway keep every cell on one line. */
+        @media (max-width: 600px) {
+            .table-scroll .one-line th, .table-scroll .one-line td { white-space: nowrap; }
+        }
 
         th {
             text-align: left;
@@ -792,28 +796,28 @@
             <p><strong>MacBook Air M1, 16 GB — 592 colour frames (IMX571 one-shot colour, 6224 × 4168), 51.9 MB each, 30.7 GB in total:</strong></p>
             <div class="table-scroll"><table>
                 <tr><th>Mode</th><th>Time</th><th>Peak memory</th><th>Memory after loading</th></tr>
-                <tr><td>Greyscale + Simple mode</td><td>11.3 s</td><td>1.3 GB</td><td>0.5 GB</td></tr>
-                <tr><td>Greyscale + Geek mode</td><td>19.2 s</td><td>2.0 GB</td><td>0.6 GB</td></tr>
-                <tr><td>Colour + Simple mode</td><td>14.6 s</td><td>3.5 GB</td><td>2.2 GB</td></tr>
-                <tr><td>Colour + Geek mode</td><td>25.4 s</td><td>4.3 GB</td><td>2.3 GB</td></tr>
+                <tr><td>Greyscale + Simple mode</td><td>11.3&nbsp;s</td><td>1.3&nbsp;GB</td><td>0.5&nbsp;GB</td></tr>
+                <tr><td>Greyscale + Geek mode</td><td>19.2&nbsp;s</td><td>2.0&nbsp;GB</td><td>0.6&nbsp;GB</td></tr>
+                <tr><td>Colour + Simple mode</td><td>14.6&nbsp;s</td><td>3.5&nbsp;GB</td><td>2.2&nbsp;GB</td></tr>
+                <tr><td>Colour + Geek mode</td><td>25.4&nbsp;s</td><td>4.3&nbsp;GB</td><td>2.3&nbsp;GB</td></tr>
             </table></div>
 
             <p><strong>MacBook Air M1, 16 GB — 464 greyscale frames (IMX585 mono, 3856 × 2180), 16.8 MB each, 7.8 GB in total:</strong></p>
             <div class="table-scroll"><table>
                 <tr><th>Mode</th><th>Time</th><th>Peak memory</th><th>Memory after loading</th></tr>
-                <tr><td>Simple mode</td><td>6.8 s</td><td>0.6 GB</td><td>0.4 GB</td></tr>
-                <tr><td>Geek mode</td><td>9.2 s</td><td>0.8 GB</td><td>0.4 GB</td></tr>
+                <tr><td>Simple mode</td><td>6.8&nbsp;s</td><td>0.6&nbsp;GB</td><td>0.4&nbsp;GB</td></tr>
+                <tr><td>Geek mode</td><td>9.2&nbsp;s</td><td>0.8&nbsp;GB</td><td>0.4&nbsp;GB</td></tr>
             </table></div>
 
             <p><strong>Mac Studio M1 Ultra, 64 GB — the same two sets:</strong></p>
-            <div class="table-scroll"><table>
+            <div class="table-scroll"><table class="one-line">
                 <tr><th>Frames and mode</th><th>Time, internal SSD</th><th>Time, external SSD</th><th>Peak memory</th><th>Memory after loading</th></tr>
-                <tr><td>592 colour, greyscale + Simple</td><td>6.7 s</td><td>9.0 s</td><td>1.3 GB</td><td>0.5 GB</td></tr>
-                <tr><td>592 colour, greyscale + Geek</td><td>6.8 s</td><td>9.1 s</td><td>3.7 GB</td><td>0.6 GB</td></tr>
-                <tr><td>592 colour, colour + Simple</td><td>7.1 s</td><td>9.3 s</td><td>3.8 GB</td><td>2.2 GB</td></tr>
-                <tr><td>592 colour, colour + Geek</td><td>7.6 s</td><td>9.5 s</td><td>6.2 GB</td><td>2.3 GB</td></tr>
-                <tr><td>464 mono, Simple</td><td>2.7 s</td><td>3.1 s</td><td>0.9 GB</td><td>0.4 GB</td></tr>
-                <tr><td>464 mono, Geek</td><td>3.1 s</td><td>3.5 s</td><td>1.0 GB</td><td>0.4 GB</td></tr>
+                <tr><td>592 colour, greyscale + Simple</td><td>6.7&nbsp;s</td><td>9.0&nbsp;s</td><td>1.3&nbsp;GB</td><td>0.5&nbsp;GB</td></tr>
+                <tr><td>592 colour, greyscale + Geek</td><td>6.8&nbsp;s</td><td>9.1&nbsp;s</td><td>3.7&nbsp;GB</td><td>0.6&nbsp;GB</td></tr>
+                <tr><td>592 colour, colour + Simple</td><td>7.1&nbsp;s</td><td>9.3&nbsp;s</td><td>3.8&nbsp;GB</td><td>2.2&nbsp;GB</td></tr>
+                <tr><td>592 colour, colour + Geek</td><td>7.6&nbsp;s</td><td>9.5&nbsp;s</td><td>6.2&nbsp;GB</td><td>2.3&nbsp;GB</td></tr>
+                <tr><td>464 mono, Simple</td><td>2.7&nbsp;s</td><td>3.1&nbsp;s</td><td>0.9&nbsp;GB</td><td>0.4&nbsp;GB</td></tr>
+                <tr><td>464 mono, Geek</td><td>3.1&nbsp;s</td><td>3.5&nbsp;s</td><td>1.0&nbsp;GB</td><td>0.4&nbsp;GB</td></tr>
             </table></div>
             <p>The external SSD is connected over Thunderbolt; memory figures are from the internal SSD.</p>
 

@@ -80,6 +80,14 @@ All notable changes to FITS Blaster are recorded here.
 
 ---
 
+## 2026-12-02 — Website: table columns on a phone (Website)
+
+- **Numbers keep their units** in the FAQ's tables ("11.3 s", "1.3 GB" with a non-breaking space, 42 places), so a phone no longer puts the "s" of a time on its own line.
+- **The two tables too wide for a phone** (the FAQ's last speed table and the formula table under "Step 4 — Composite Score") keep every cell on one line there and scroll sideways, instead of squeezing the formulas onto four lines and the first column onto three or four. Only up to 600 px; on a desktop both tables fit as before.
+- Checked at 402 px (iPhone 17 Pro) and 1200 px.
+
+---
+
 ## 2026-12-02 — Website: menu and tables at phone width (Website)
 
 - **The top menu fits a phone.** At up to 600 px it no longer made every page wider than the screen (467 px in a 375 px view, so content was cut off on the right): the name sits on its own row and the links wrap below it. It isn't sticky there, as it is taller; desktop is unchanged. Same CSS on all eight pages.
