@@ -76,6 +76,24 @@ final class AppSettings {
         didSet { UserDefaults.standard.set(zoomActualSizeKey, forKey: "zoomActualSizeKey") }
     }
 
+    // MARK: - Session Chart Key Bindings (plain keys)
+
+    var chartScrollLeftKey: String = "[" {
+        didSet { UserDefaults.standard.set(chartScrollLeftKey, forKey: "chartScrollLeftKey") }
+    }
+    var chartScrollRightKey: String = "]" {
+        didSet { UserDefaults.standard.set(chartScrollRightKey, forKey: "chartScrollRightKey") }
+    }
+    var chartZoomInKey: String = "." {
+        didSet { UserDefaults.standard.set(chartZoomInKey, forKey: "chartZoomInKey") }
+    }
+    var chartZoomOutKey: String = "," {
+        didSet { UserDefaults.standard.set(chartZoomOutKey, forKey: "chartZoomOutKey") }
+    }
+    var chartShowAllKey: String = "/" {
+        didSet { UserDefaults.standard.set(chartShowAllKey, forKey: "chartShowAllKey") }
+    }
+
     // MARK: - Selection Key Bindings (combined with ⌘ ± ⇧)
 
     var selectAllKey: String = "a" {
@@ -321,6 +339,11 @@ final class AppSettings {
         zoomOutKey              = UD.string("zoomOutKey",              default: zoomOutKey)
         zoomToFitKey            = UD.string("zoomToFitKey",            default: zoomToFitKey)
         zoomActualSizeKey       = UD.string("zoomActualSizeKey",       default: zoomActualSizeKey)
+        chartScrollLeftKey      = UD.string("chartScrollLeftKey",      default: chartScrollLeftKey)
+        chartScrollRightKey     = UD.string("chartScrollRightKey",     default: chartScrollRightKey)
+        chartZoomInKey          = UD.string("chartZoomInKey",          default: chartZoomInKey)
+        chartZoomOutKey         = UD.string("chartZoomOutKey",         default: chartZoomOutKey)
+        chartShowAllKey         = UD.string("chartShowAllKey",         default: chartShowAllKey)
 
         // Selection key bindings
         selectAllKey            = UD.string("selectAllKey",            default: selectAllKey)

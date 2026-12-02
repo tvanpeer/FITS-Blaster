@@ -50,6 +50,11 @@ struct KeyBinding {
         .init(action: .zoomOut,        kind: .plain, label: "Zoom Out",                key: \.zoomOutKey,        shift: nil),
         .init(action: .zoomToFit,      kind: .plain, label: "Zoom to Fit",             key: \.zoomToFitKey,      shift: nil),
         .init(action: .zoomActualSize, kind: .plain, label: "Actual Size",             key: \.zoomActualSizeKey, shift: nil),
+        .init(action: .chartScrollLeft,  kind: .plain, label: "Chart: Scroll Left",    key: \.chartScrollLeftKey,  shift: nil),
+        .init(action: .chartScrollRight, kind: .plain, label: "Chart: Scroll Right",   key: \.chartScrollRightKey, shift: nil),
+        .init(action: .chartZoomIn,      kind: .plain, label: "Chart: Zoom In",        key: \.chartZoomInKey,      shift: nil),
+        .init(action: .chartZoomOut,     kind: .plain, label: "Chart: Zoom Out",       key: \.chartZoomOutKey,     shift: nil),
+        .init(action: .chartShowAll,     kind: .plain, label: "Chart: Show All Frames", key: \.chartShowAllKey,    shift: nil),
     ]
 
     /// The row for `action`.

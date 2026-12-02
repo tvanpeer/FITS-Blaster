@@ -152,6 +152,10 @@ struct ContentView: View {
         case .zoomOut:        settings.zoomScale = ViewerZoom.zoomedOut(from: settings.zoomScale)
         case .zoomToFit:      viewer.fitToContainerTrigger.toggle()
         case .zoomActualSize: settings.zoomScale = 1.0
+        // The session chart isn't shown in Simple mode: the keys pass on there.
+        case .chartScrollLeft, .chartScrollRight, .chartZoomIn, .chartZoomOut, .chartShowAll:
+            guard !settings.isSimpleMode, let command = action.chartCommand else { return false }
+            viewer.chart(command)
         }
         return true
     }

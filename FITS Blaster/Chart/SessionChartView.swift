@@ -20,6 +20,7 @@ import Charts
 struct SessionChartView: View {
     @Environment(ImageStore.self) private var store
     @Environment(AppSettings.self) private var settings
+    @Environment(ViewerState.self) private var viewer
 
     @AppStorage("sessionChartMetric") private var selectedMetric: Metric = .qualityScore
     /// Subfolder paths whose entries are shown in the chart.
@@ -53,6 +54,14 @@ struct SessionChartView: View {
         .onChange(of: store.activeFolderPaths) { _, newPaths in
             selectedFolderPaths = selectedFolderPaths.filter { newPaths.contains($0) }
             zoom = nil
+        }
+        // The chart keys ([ ] . , / by default), through ViewerState from the key monitor.
+        .onChange(of: viewer.chartRequest) { _, request in
+            guard let request else { return }
+            let selectedFrame = store.selectedEntry.flatMap { data.frameNumber(of: $0.id) }
+            let newZoom = ChartZoom.applying(request.command, to: zoom, frameCount: data.entries.count,
+                                             selectedFrame: selectedFrame)
+            if newZoom != zoom { zoom = newZoom }
         }
         // Rebuilt when the lists, the metric or the folder selection change…
         .onAppear { rebuild() }

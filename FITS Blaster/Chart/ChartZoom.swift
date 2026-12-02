@@ -75,6 +75,36 @@ struct ChartZoom: Equatable {
         return ChartZoom(lowerBound: lower, length: newLength).clamped(frameCount: frameCount)
     }
 
+    // MARK: - Keys
+
+    /// The share of the visible width a scroll key moves.
+    static let keyScrollShare = 0.25
+
+    /// `zoom` after a chart key. The zoom keys zoom around the selected frame when it's
+    /// visible (and keep it in view), otherwise around the middle; the scroll keys move a
+    /// quarter of the visible width and do nothing when everything is shown.
+    static func applying(_ command: ChartKeyRequest.Command, to zoom: ChartZoom?,
+                         frameCount: Int, selectedFrame: Int?) -> ChartZoom? {
+        let domain = zoom?.domain(frameCount: frameCount) ?? fullDomain(frameCount: frameCount)
+        let width = domain.upperBound - domain.lowerBound
+        switch command {
+        case .showAll:
+            return nil
+        case .scrollLeft:
+            return zoom?.panned(by: -width * keyScrollShare, frameCount: frameCount)
+        case .scrollRight:
+            return zoom?.panned(by: width * keyScrollShare, frameCount: frameCount)
+        case .zoomIn, .zoomOut:
+            let visibleSelection = selectedFrame.flatMap { domain.contains(Double($0)) ? $0 : nil }
+            let anchor = visibleSelection.map(Double.init) ?? (domain.lowerBound + domain.upperBound) / 2
+            let zoomed = command == .zoomIn
+                ? zoomedIn(from: zoom, anchor: anchor, frameCount: frameCount)
+                : zoomedOut(from: zoom, anchor: anchor, frameCount: frameCount)
+            guard let zoomed, let visibleSelection else { return zoomed }
+            return zoomed.revealing(frame: visibleSelection, frameCount: frameCount)
+        }
+    }
+
     // MARK: - Axis
 
     /// The step between x-axis labels for `visibleLength` frames: about 10 labels, on whole

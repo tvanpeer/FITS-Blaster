@@ -95,9 +95,7 @@ struct ChartPointerLayer: View {
         let frameCount = data.entries.count
         let action = switch input.kind {
         case .magnify: interpreter.magnify(input.magnification)
-        case .scroll:  interpreter.scroll(deltaX: input.deltaX, deltaY: input.deltaY,
-                                          precise: input.precise, command: input.command,
-                                          isZoomed: zoom != nil)
+        case .scroll:  interpreter.scroll(input, isZoomed: zoom != nil)
         }
         switch action {
         case .none:

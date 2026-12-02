@@ -4,6 +4,18 @@ All notable changes to FITS Blaster are recorded here.
 
 ---
 
+## 2026-12-02 — Session chart: keys, and the mouse wheel
+
+### Added
+- **Keys for the session chart** (changeable in Settings → Session Chart): `[` and `]` scroll a zoomed chart a quarter of its width, `.` and `,` zoom in and out (around the selected frame when it's visible, otherwise the middle), `/` shows all frames. They do nothing in Simple mode, where there is no chart. The zoom buttons' tooltips name the keys.
+
+### Changed
+- **A plain scroll wheel moves a zoomed-in chart sideways**, as ⇧ + wheel does, with the pointer over the chart. Unzoomed it does nothing there; over the thumbnails it scrolls them as before. A trackpad's up/down swipe over the chart still does nothing; its sideways swipe scrolls.
+- **⌘ + wheel zooms one step per notch.** A wheel sends each notch as a burst of events (about six with macOS's smooth scrolling, about five through Logi Options+, measured with a Logitech mouse), and every event zoomed a step, so one notch zoomed about 11×. Now the first event after a pause of 0.12 s (or in the other direction) zooms and the rest of the burst doesn't. A wheel is told from a trackpad by the gesture phase its events lack (Logi Options+ makes a wheel's deltas "precise", so that flag can't tell them apart). Trackpad and pinch are unchanged.
+- The keys reach the chart through `ViewerState.chart(_:)` (`ChartKeyRequest`), as the image's pan keys do. Tests in `ChartZoomTests` (with the measured event sequences) and `KeyDispatcherTests`. The SwiftLint baseline is refreshed for `AppSettings.swift`, `SettingsView.swift` and `ContentView.perform`, which already exceeded their limits and grew with the new keys.
+
+---
+
 ## 2026-12-01 — Session chart: zoom and scroll
 
 ### Added

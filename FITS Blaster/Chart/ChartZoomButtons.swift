@@ -10,6 +10,7 @@ import SwiftUI
 struct ChartZoomButtons: View {
     @Binding var zoom: ChartZoom?
     let frameCount: Int
+    @Environment(AppSettings.self) private var settings
 
     var body: some View {
         HStack(spacing: 2) {
@@ -17,19 +18,20 @@ struct ChartZoomButtons: View {
                 zoom = ChartZoom.zoomedOut(from: zoom, anchor: centre, frameCount: frameCount)
             }
             .disabled(zoom == nil)
-            .help("Zoom out (⌘ + scroll or pinch over the chart)")
+            .help("Zoom out (\(settings.chartZoomOutKey), or ⌘ + scroll or pinch over the chart)")
 
             Button("Zoom In", systemImage: "plus.magnifyingglass") {
                 zoom = ChartZoom.zoomedIn(from: zoom, anchor: centre, frameCount: frameCount)
             }
             .disabled(!ChartZoom.canZoomIn(zoom, frameCount: frameCount))
-            .help("Zoom in (⌘ + scroll or pinch over the chart); scroll sideways to move")
+            .help("Zoom in (\(settings.chartZoomInKey), or ⌘ + scroll or pinch over the chart); "
+                  + "\(settings.chartScrollLeftKey) and \(settings.chartScrollRightKey) or scrolling move")
 
             Button("Show All Frames", systemImage: "arrow.left.and.right") {
                 zoom = nil
             }
             .disabled(zoom == nil)
-            .help("Show all frames")
+            .help("Show all frames (\(settings.chartShowAllKey))")
         }
         .labelStyle(.iconOnly)
         .buttonStyle(.borderless)

@@ -135,6 +135,16 @@ final class ViewerState {
     /// Toggled by the "Fit" button to ask ImageViewer to scale the image to fill the container.
     var fitToContainerTrigger: Bool = false
 
+    // MARK: - Session chart keys
+
+    /// The last session-chart key press, for `SessionChartView`, which owns the chart's zoom.
+    private(set) var chartRequest: ChartKeyRequest?
+
+    /// A session-chart key was pressed.
+    func chart(_ command: ChartKeyRequest.Command) {
+        chartRequest = ChartKeyRequest(command: command, serial: (chartRequest?.serial ?? 0) + 1)
+    }
+
     // MARK: - Pan
 
     /// The last pan movement (⌥ + arrow key, or the View menu), for ImageViewer, which

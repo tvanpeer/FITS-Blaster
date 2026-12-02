@@ -3,8 +3,8 @@
 //  FITS Blaster Tests
 //
 //  The session chart's zoom: the visible range, zoom steps and limits, panning, keeping
-//  the selected frame in view, the axis step, the points drawn when zoomed, and how
-//  scroll and pinch events turn into zoom steps and sideways moves.
+//  the selected frame in view, the axis step, the points drawn when zoomed, the chart
+//  keys, and how scroll and pinch events turn into zoom steps and sideways moves.
 //
 
 import CoreGraphics
@@ -153,29 +153,111 @@ struct ChartZoomTests {
         #expect(data.frameNumber(of: UUID()) == nil)
     }
 
+    // MARK: - Keys
+
+    /// Zoomed in to 20 frames showing 0…20 of a 300-frame chart.
+    private func narrowZoom() throws -> ChartZoom {
+        var zoom = try #require(ChartZoom.zoomedIn(from: nil, anchor: 0, frameCount: 299))
+        for _ in 0..<10 { zoom = ChartZoom.zoomedIn(from: zoom, anchor: 0, frameCount: 299) ?? zoom }
+        return zoom
+    }
+
+    @Test("The scroll keys move a quarter of the visible width; unzoomed they do nothing")
+    func scrollKeys() throws {
+        let zoom = try narrowZoom().panned(by: 100, frameCount: 299)   // 100…120
+        let right = ChartZoom.applying(.scrollRight, to: zoom, frameCount: 299, selectedFrame: nil)
+        #expect(right?.domain(frameCount: 299) == 105...125)
+        let left = ChartZoom.applying(.scrollLeft, to: zoom, frameCount: 299, selectedFrame: nil)
+        #expect(left?.domain(frameCount: 299) == 95...115)
+        #expect(ChartZoom.applying(.scrollRight, to: nil, frameCount: 299, selectedFrame: nil) == nil)
+    }
+
+    @Test("Show all goes back to every frame")
+    func showAllKey() throws {
+        #expect(ChartZoom.applying(.showAll, to: try narrowZoom(), frameCount: 299, selectedFrame: 5) == nil)
+    }
+
+    @Test("The zoom keys zoom around the selected frame when it's visible, else the middle")
+    func zoomKeys() throws {
+        // Everything shown (0…300): the selected frame 240 stays where it is on screen.
+        let around = try #require(ChartZoom.applying(.zoomIn, to: nil, frameCount: 299, selectedFrame: 240))
+        let domain = around.domain(frameCount: 299)
+        #expect(abs((240 - domain.lowerBound) / (domain.upperBound - domain.lowerBound) - 0.8) < 1e-9)
+        // Selected frame outside the view: zoom around the middle, don't jump to it.
+        let zoom = try narrowZoom().panned(by: 100, frameCount: 299)   // 100…120, middle 110
+        let outside = try #require(ChartZoom.applying(.zoomOut, to: zoom, frameCount: 299, selectedFrame: 3))
+        let wider = outside.domain(frameCount: 299)
+        #expect(abs((wider.lowerBound + wider.upperBound) / 2 - 110) < 1e-9)
+        #expect(ChartZoom.applying(.zoomOut, to: nil, frameCount: 299, selectedFrame: nil) == nil)
+    }
+
     // MARK: - Scroll and pinch
 
-    @Test("A mouse wheel with ⌘ zooms one step per notch: up in, down out")
-    func wheelZoom() {
+    /// The zoom steps of ⌘ + wheel events (time in seconds, vertical amount).
+    private func wheelSteps(_ events: [(Double, CGFloat)]) -> [Int] {
         var interpreter = ChartScrollInterpreter()
-        #expect(interpreter.scroll(deltaX: 0, deltaY: 1, precise: false, command: true, isZoomed: false) == .zoom(steps: 1))
-        #expect(interpreter.scroll(deltaX: 0, deltaY: -3, precise: false, command: true, isZoomed: true) == .zoom(steps: -1))
+        return events.map { time, deltaY in
+            let action = interpreter.scroll(ChartInputEvent(scrollX: 0, y: deltaY, isWheel: true,
+                                                            command: true, time: time), isZoomed: true)
+            guard case .zoom(let steps) = action else { return 99 }
+            return steps
+        }
+    }
+
+    @Test("⌘ + wheel, macOS smooth scrolling: one step per notch (events measured 2026-12-01)")
+    func wheelZoomSmooth() {
+        // Two notches down, then two up; each notch a burst of ~6 events 15–35 ms apart.
+        let steps = wheelSteps([
+            (0.000, -0.10), (0.031, -0.93), (0.049, -3.48), (0.074, -5.19), (0.091, -6.13), (0.124, -6.77),
+            (0.841, -0.10), (0.874, -4.94), (0.895, -5.64), (0.915, -13.51), (0.941, -7.64),
+            (1.141, 0.10), (1.157, 0.93), (1.174, 3.82), (1.207, 11.85), (1.224, 7.00), (1.261, 7.56),
+            (1.724, 0.10), (1.740, 0.92), (1.774, 3.57), (1.791, 5.28),
+        ])
+        #expect(steps.reduce(0, +) == 0)
+        #expect(steps.filter { $0 != 0 } == [-1, -1, 1, 1])
+    }
+
+    @Test("⌘ + wheel through Logi Options+: one step per notch (events measured 2026-12-01)")
+    func wheelZoomLogi() {
+        // Bursts of 12 … 206 point events up to 74 ms apart, each notch in one direction.
+        let steps = wheelSteps([
+            (0.000, -13), (0.014, -13), (0.045, -49), (0.082, -94), (0.156, -103),
+            (0.472, 12), (0.509, 13), (0.527, 103), (0.579, 206), (0.606, 102),
+            (1.334, -12), (1.371, -13), (1.402, -54), (1.435, -103), (1.454, -103),
+        ])
+        #expect(steps.filter { $0 != 0 } == [-1, 1, -1])
+    }
+
+    @Test("⌘ + a classic wheel (one event per notch): one step per notch")
+    func wheelZoomClassic() {
+        #expect(wheelSteps([(0, 1), (0.3, 1), (0.6, -1)]) == [1, 1, -1])
     }
 
     @Test("A trackpad with ⌘ adds up until 40 points make a step")
     func trackpadZoom() {
         var interpreter = ChartScrollInterpreter()
-        #expect(interpreter.scroll(deltaX: 0, deltaY: 25, precise: true, command: true, isZoomed: false) == .zoom(steps: 0))
-        #expect(interpreter.scroll(deltaX: 0, deltaY: 25, precise: true, command: true, isZoomed: false) == .zoom(steps: 1))
-        #expect(interpreter.scroll(deltaX: 0, deltaY: 90, precise: true, command: true, isZoomed: true) == .zoom(steps: 2))
+        #expect(interpreter.scroll(ChartInputEvent(scrollX: 0, y: 25, isWheel: false, command: true, time: 0), isZoomed: false) == .zoom(steps: 0))
+        #expect(interpreter.scroll(ChartInputEvent(scrollX: 0, y: 25, isWheel: false, command: true, time: 0.01), isZoomed: false) == .zoom(steps: 1))
+        #expect(interpreter.scroll(ChartInputEvent(scrollX: 0, y: 90, isWheel: false, command: true, time: 0.02), isZoomed: true) == .zoom(steps: 2))
     }
 
-    @Test("Without ⌘: sideways scrolling pans when zoomed; vertical or not zoomed passes on")
+    @Test("Without ⌘, zoomed: a sideways amount pans, and a plain wheel's vertical amount too")
     func scrollPan() {
         var interpreter = ChartScrollInterpreter()
-        #expect(interpreter.scroll(deltaX: 12, deltaY: 2, precise: true, command: false, isZoomed: true) == .pan(points: 12))
-        #expect(interpreter.scroll(deltaX: 2, deltaY: 12, precise: true, command: false, isZoomed: true) == .none)
-        #expect(interpreter.scroll(deltaX: 12, deltaY: 0, precise: true, command: false, isZoomed: false) == .none)
+        // Trackpad swipe sideways; ⇧ + wheel (arrives sideways).
+        #expect(interpreter.scroll(ChartInputEvent(scrollX: 12, y: 2, isWheel: false, command: false, time: 0), isZoomed: true) == .pan(points: 12))
+        #expect(interpreter.scroll(ChartInputEvent(scrollX: -13, y: 0, isWheel: true, command: false, time: 0.1), isZoomed: true) == .pan(points: -13))
+        // Plain wheel: down (negative) moves like ⇧ + wheel down, towards later frames.
+        #expect(interpreter.scroll(ChartInputEvent(scrollX: 0, y: -5.2, isWheel: true, command: false, time: 0.2), isZoomed: true) == .pan(points: -5.2))
+        #expect(interpreter.scroll(ChartInputEvent(scrollX: 0, y: 103, isWheel: true, command: false, time: 0.3), isZoomed: true) == .pan(points: 103))
+    }
+
+    @Test("Passed on: a trackpad's vertical swipe, and anything when not zoomed")
+    func scrollPassOn() {
+        var interpreter = ChartScrollInterpreter()
+        #expect(interpreter.scroll(ChartInputEvent(scrollX: 2, y: 12, isWheel: false, command: false, time: 0), isZoomed: true) == .none)
+        #expect(interpreter.scroll(ChartInputEvent(scrollX: 0, y: -5, isWheel: true, command: false, time: 0.1), isZoomed: false) == .none)
+        #expect(interpreter.scroll(ChartInputEvent(scrollX: 12, y: 0, isWheel: false, command: false, time: 0.2), isZoomed: false) == .none)
     }
 
     @Test("A pinch zooms one step per 0.2 magnification, both ways")

@@ -129,6 +129,33 @@ struct UISettingsTab: View {
                 }
             }
 
+            Section("Session Chart") {
+                LabeledContent("Scroll Left") {
+                    KeyRecorderButton(keyString: $settings.chartScrollLeftKey,
+                                      conflictingKeys: others(.chartScrollLeft))
+                }
+                LabeledContent("Scroll Right") {
+                    KeyRecorderButton(keyString: $settings.chartScrollRightKey,
+                                      conflictingKeys: others(.chartScrollRight))
+                }
+                LabeledContent("Zoom In") {
+                    KeyRecorderButton(keyString: $settings.chartZoomInKey,
+                                      conflictingKeys: others(.chartZoomIn))
+                }
+                LabeledContent("Zoom Out") {
+                    KeyRecorderButton(keyString: $settings.chartZoomOutKey,
+                                      conflictingKeys: others(.chartZoomOut))
+                }
+                LabeledContent("Show All Frames") {
+                    KeyRecorderButton(keyString: $settings.chartShowAllKey,
+                                      conflictingKeys: others(.chartShowAll))
+                }
+                LabeledContent("Also") {
+                    Text("Pinch or ⌘ + scroll to zoom; scroll to move when zoomed in")
+                        .foregroundStyle(.secondary)
+                }
+            }
+
             Section("Selection") {
                 LabeledContent("Select All") {
                     SelectionShortcutRow(

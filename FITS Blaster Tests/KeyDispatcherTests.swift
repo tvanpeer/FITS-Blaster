@@ -22,6 +22,7 @@ struct KeyDispatcherTests {
         .reject: "x", .undo: "u", .flag: "f", .deflagAll: "d",
         .playPause: "p", .flip: "v", .toggleMode: "g", .remove: "r", .debayer: "c",
         .zoomIn: "=", .zoomOut: "-", .zoomToFit: "0", .zoomActualSize: "9",
+        .chartScrollLeft: "[", .chartScrollRight: "]", .chartZoomIn: ".", .chartZoomOut: ",", .chartShowAll: "/",
         .selectAll: "a", .deselectAll: "d", .invertSelection: "i", .selectAllRejected: "r",
     ]
 
@@ -167,6 +168,24 @@ struct KeyDispatcherTests {
     }
 
     // MARK: - The table
+
+    @Test("The chart keys map to their chart commands; other actions have none")
+    func chartCommands() {
+        #expect(KeyAction.chartScrollLeft.chartCommand == .scrollLeft)
+        #expect(KeyAction.chartScrollRight.chartCommand == .scrollRight)
+        #expect(KeyAction.chartZoomIn.chartCommand == .zoomIn)
+        #expect(KeyAction.chartZoomOut.chartCommand == .zoomOut)
+        #expect(KeyAction.chartShowAll.chartCommand == .showAll)
+        #expect(KeyAction.zoomIn.chartCommand == nil)
+    }
+
+    @Test("No two default plain keys are the same")
+    func uniquePlainDefaults() {
+        let plain = KeyAction.allCases.filter { KeyBinding.binding(for: $0).kind == .plain }
+        let keys = plain.compactMap { Self.defaultKeys[$0] }
+        #expect(keys.count == plain.count)
+        #expect(Set(keys).count == keys.count)
+    }
 
     @Test("The table has exactly one row per action, no shared settings and unique labels")
     func tableComplete() {
