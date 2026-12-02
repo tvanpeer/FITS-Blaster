@@ -4,6 +4,14 @@ All notable changes to FITS Blaster are recorded here.
 
 ---
 
+## 2026-12-02 — Export: choose the order of the FITS header columns
+
+### Added
+- **Settings → Export → Column Order** lists the selected FITS header columns in export order. Drag a column to move it; × removes it (as unticking it in the list above); VoiceOver has Move Up / Move Down on each column. Newly ticked keys are added at the end; *Reset to defaults*, now in this section, restores the default columns in their default order. Path, status and the measurements still come first. The order was already that of ticking, but couldn't be seen or changed. The Export sheet uses it; keys ticked there are added at the end for that export only.
+- The list shows every column (its height follows the rows and the text size), so a newly ticked key is visible at once. Moving and removing in `ExportColumnOrder` (tests in `ExportColumnOrderTests`, including that the export follows the order); the list is `ExportColumnOrderList`.
+
+---
+
 ## 2026-12-02 — Toolbar: icons instead of cut-off labels in a narrow window
 
 ### Changed

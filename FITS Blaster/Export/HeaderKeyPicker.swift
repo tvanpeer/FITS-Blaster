@@ -9,7 +9,8 @@
 import SwiftUI
 
 /// The available keys are listed alphabetically for findability; the selection keeps
-/// the order in which keys were ticked, which is the column order of the export.
+/// the order in which keys were ticked, which is the column order of the export (changed in
+/// Settings → Export → Column Order, `ExportColumnOrderList`).
 struct HeaderKeyPicker: View {
     @Binding var selection: [String]
     let availableKeys: [String]

@@ -3,8 +3,8 @@
 //  FITS Blaster
 //
 //  Settings → Export. Lets the user pick the default export format,
-//  whether rejected frames are included by default, and which FITS
-//  header keys appear as extra columns in CSV/TSV exports.
+//  whether rejected frames are included by default, which FITS header
+//  keys appear as extra columns in CSV/TSV exports, and in which order.
 //
 
 import SwiftUI
@@ -62,11 +62,16 @@ struct ExportSettingsTab: View {
                     availableKeys: availableKeys,
                     presentKeys: presentKeys
                 )
+            }
+
+            Section("Column Order") {
+                ExportColumnOrderList(keys: $settings.exportHeaderKeys)
                 HStack {
                     Spacer()
                     Button("Reset to defaults") {
                         settings.exportHeaderKeys = ExportHeaderKeys.defaults
                     }
+                    .help("The default header columns in their default order")
                 }
             }
         }
