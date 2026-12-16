@@ -101,8 +101,8 @@ Tart base VM (see [VMs](#vms)); every test runs on a fresh clone of it.
 
 | Level | macOS | Base VM | Tests |
 |---|---|---|---|
-| **Fully tested** | Newest 27 release (27.2.1 on 2026-11-25) | `fb-27` | Automatic smoke test, metric baselines, render check **and** 👤 the manual checks below |
-| **Fully tested** | Current 27 beta or RC; between betas the newest release (27.3 beta 2 on 2026-11-25) | `fb-27-beta` | Same |
+| **Fully tested** | Newest 27 release (27.3 on 2026-12-16) | `fb-27` | Automatic smoke test, metric baselines, render check **and** 👤 the manual checks below |
+| **Fully tested** | Current 27 beta or RC; between betas the newest release (27.4 beta on 2026-12-16) | `fb-27-beta` | Same |
 | **Automatically tested** | Latest 26 release | `fb-26` | Automatic smoke test, metric baselines, render check — no person needed |
 | **Automatically tested** | Latest 15 release | `fb-15` | Same |
 | Supported, not tested | Everything else from 15.6 (the app's minimum) | — | — |
@@ -572,10 +572,10 @@ from scripts: clone, start, stop and delete.
 
 | Base VM | macOS | Level | Created with |
 |---|---|---|---|
-| `fb-27-beta` | 27.3 beta 2 (26C5047e) | Fully tested | `tart-create-base.sh` (2026-11-25, licence clicks needed, 6 minutes + 20 to settle), 120 GB disk; installer from betaprofile.dev, SHA-256 checked. Built on the SSD and copied to the FITS Blaster volume with `tart-copy-vm.py`. Replaced 27.3 beta 1 (26C5035r, 2026-11-04) |
-| `fb-27` | 27.2.1 (26B131) | Fully tested | `tart-create-base.sh` (2026-11-25, no clicks needed, 6 minutes + 18 to settle), 120 GB disk; general installer `UniversalMac_27.2.1_26B131_Restore.ipsw`, SHA-256 checked. Replaced the 27.2 VM (26B123, 2026-10-28, 80 GB) |
-| `fb-26` | 26.7.2 (25G332) | Automatically tested | `--manual` from 26.6.2 (2026-10-15); resized to 120 GB and upgraded with the full installer (2026-10-28, no clicks needed) |
-| `fb-15` | 15.8.2 (24H232) | Automatically tested | `--manual` from 15.6.1 (2026-10-15), updated to 15.8.1 (2026-10-15); resized to 120 GB and upgraded with the full installer (2026-10-28, no clicks needed) |
+| `fb-27-beta` | 27.4 beta (26D5036g) | Fully tested | `tart-create-base.sh` (2026-12-16, licence clicks needed, 5 minutes + 13 to settle), 120 GB disk; installer from betaprofile.dev, SHA-256 checked. Built on the SSD and copied to the FITS Blaster volume with `tart-copy-vm.py`. Replaced 27.3 beta 2 (26C5047e, 2026-11-25) |
+| `fb-27` | 27.3 (26C62) | Fully tested | `tart-create-base.sh` (2026-12-16, no clicks needed, 7 minutes + 15 to settle), 120 GB disk; general installer `UniversalMac_27.3_26C62_Restore.ipsw`, SHA-256 checked. Replaced 27.2.1 (26B131, 2026-11-25) |
+| `fb-26` | 26.7.4 (25G429) | Automatically tested | `--manual` from 26.6.2 (2026-10-15); resized to 120 GB (2026-10-28); upgraded with the full installer to 26.7.2 (2026-10-28) and 26.7.4 (2026-12-16), no clicks needed |
+| `fb-15` | 15.8.4 (24H326) | Automatically tested | `--manual` from 15.6.1 (2026-10-15); resized to 120 GB (2026-10-28); upgraded to 15.8.1 (2026-10-15), and with the full installer to 15.8.2 (2026-10-28) and 15.8.4 (2026-12-16), no clicks needed |
 
 **Disk size: 120 GB** (since 2026-10-28; `tart-create-base.sh` uses it). An
 upgrade with Apple's full installer needs about 67 GB in the system container:
@@ -583,8 +583,8 @@ the installer app (about 18 GB) plus the upgrade. On 80 GB, 26.6.2 → 26.7.2
 refused: "An additional 10.06 GB of space is needed to install on this disk".
 On Tart's default 50 GB, even the smaller Software Update download of 26.7.1
 refused ("a total of 21.55 GB is required"). The disk is sparse: on this Mac a
-VM only takes what macOS writes (about 30 GB). The two 27 VMs stay at 80 GB:
-27 gets new VM installers, so they are rebuilt rather than upgraded. A smaller
+VM only takes what macOS writes (about 30 GB). All four VMs have 120 GB now. The
+two 27 VMs are rebuilt rather than upgraded: 27 gets new VM installers. A smaller
 VM can be enlarged afterwards (*Resize a base VM*).
 
 Every base VM: user `fitstester` (password in the Keychain, item `fb-test-vm`),
@@ -699,13 +699,14 @@ TART_HOME="/Volumes/FITS Blaster/Tart" tart rename fb-27-beta-new fb-27-beta
 `InstallAssistant.pkg` (about 15–18 GB, from swcdn.apple.com; Tom found the
 links for 26.7.2 and 15.8.2, and their version was checked in Apple's software
 catalog, `swscan.apple.com/content/catalogs/others/index-26-…merged-1.sucatalog`). Done this
-way for 26.7.2 and 15.8.2 on 2026-10-28, without clicks (prepare 22–25 minutes, then about 10 to settle):
+way for 26.7.2 and 15.8.2 on 2026-10-28, and for 26.7.4 and 15.8.4 on 2026-12-16, without clicks
+(25–30 minutes to install, then about 10 to settle; the window may show a locked screen, which a clone of `fb-26` didn't have):
 
 ```
 export TART_HOME="/Volumes/FITS Blaster External/Tart"
 scripts/tart-resize-base.sh fb-26 fb-26-new 120        # disk smaller than 120 GB
 tart clone fb-26 fb-26-new                             # or this, if it is 120 GB already
-scripts/tart-upgrade-base.sh fb-26-new "$TART_HOME/ipsw/InstallAssistant_26.7.2_25G332.pkg" 26.7.2
+scripts/tart-upgrade-base.sh fb-26-new "$TART_HOME/ipsw/InstallAssistant_26.7.4_25G429.pkg" 26.7.4
 scripts/vm-smoke.sh --tart fb-26-new --tag <latest release tag> --quit
 tart delete fb-26; tart rename fb-26-new fb-26
 ```

@@ -105,6 +105,14 @@ All notable changes to FITS Blaster are recorded here.
 
 ---
 
+## 2026-12-16 — Test VMs: macOS 27.3, 26.7.4, 15.8.4 and the 27.4 beta (Testing)
+
+- `fb-27` is rebuilt from macOS 27.3 (26C62) and `fb-27-beta` from the 27.4 beta (26D5036g); `fb-26` is upgraded to 26.7.4 (25G429) and `fb-15` to 15.8.4 (24H326) with Apple's full installers. The checksums of the 27 installers matched; the other two have Apple's signature.
+- The VM smoke test with v1.24 (217) passed on all four: no failures or warnings, metric baselines within tolerance.
+- `docs/internal/testing.md`: the support-level and base-VM tables name the new versions; all four VMs have 120 GB disks.
+
+---
+
 ## 2026-12-02 — Website: table columns on a phone (Website)
 
 - **Numbers keep their units** in the FAQ's tables ("11.3 s", "1.3 GB" with a non-breaking space, 42 places), so a phone no longer puts the "s" of a time on its own line.
