@@ -252,11 +252,13 @@ private struct ChartBody: View {
             AxisMarks(values: .stride(by: ChartZoom.axisStride(
                 visibleLength: xDomain.upperBound - xDomain.lowerBound))) { value in
                 AxisGridLine().foregroundStyle(.secondary.opacity(0.25))
+                // Font on the label, as on the y-axis: scaledFont on the Text cut numbers off ("1…").
                 AxisValueLabel {
                     if let x = value.as(Double.self) {
-                        Text(Metric.wholeNumberText(x)).scaledFont(size: 9)
+                        Text(Metric.wholeNumberText(x))
                     }
                 }
+                .font(.system(size: (9 * fontScale).rounded()))
             }
         }
         // Points sit at their frame's index in data.entries; frames without a value

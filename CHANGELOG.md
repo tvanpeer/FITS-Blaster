@@ -4,6 +4,13 @@ All notable changes to FITS Blaster are recorded here.
 
 ---
 
+## 2026-12-22 — Session chart: frame numbers at larger text sizes
+
+### Fixed
+- **Session chart:** from text size Large up, the frame numbers under the chart were cut off ("1…"). They now show in full at every text size.
+
+---
+
 ## 2026-12-22 — 1.25 beta 1: zoom and hover in the session chart
 
 ### Added
