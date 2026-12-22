@@ -105,6 +105,14 @@ All notable changes to FITS Blaster are recorded here.
 
 ---
 
+## 2026-12-22 — Test VMs: security updates 27.3.1, 26.7.5 and 15.8.5 (Testing)
+
+- `fb-27` is rebuilt from macOS 27.3.1 (26C91); `fb-26` is upgraded to 26.7.5 (25G450) and `fb-15` to 15.8.5 (24H350) with Apple's full installers. The 27.3.1 installer's checksum matched; the other two have Apple's signature. `fb-27-beta` stays on the 27.4 beta (26D5036g): there is no newer beta.
+- The VM smoke test with v1.24 (217) passed on all four: no failures or warnings, metric baselines within tolerance.
+- `docs/internal/testing.md`: the support-level and base-VM tables name the new versions.
+
+---
+
 ## 2026-12-16 — Test VMs: macOS 27.3, 26.7.4, 15.8.4 and the 27.4 beta (Testing)
 
 - `fb-27` is rebuilt from macOS 27.3 (26C62) and `fb-27-beta` from the 27.4 beta (26D5036g); `fb-26` is upgraded to 26.7.4 (25G429) and `fb-15` to 15.8.4 (24H326) with Apple's full installers. The checksums of the 27 installers matched; the other two have Apple's signature.

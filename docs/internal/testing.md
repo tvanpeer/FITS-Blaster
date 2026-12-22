@@ -101,7 +101,7 @@ Tart base VM (see [VMs](#vms)); every test runs on a fresh clone of it.
 
 | Level | macOS | Base VM | Tests |
 |---|---|---|---|
-| **Fully tested** | Newest 27 release (27.3 on 2026-12-16) | `fb-27` | Automatic smoke test, metric baselines, render check **and** 👤 the manual checks below |
+| **Fully tested** | Newest 27 release (27.3.1 on 2026-12-22) | `fb-27` | Automatic smoke test, metric baselines, render check **and** 👤 the manual checks below |
 | **Fully tested** | Current 27 beta or RC; between betas the newest release (27.4 beta on 2026-12-16) | `fb-27-beta` | Same |
 | **Automatically tested** | Latest 26 release | `fb-26` | Automatic smoke test, metric baselines, render check — no person needed |
 | **Automatically tested** | Latest 15 release | `fb-15` | Same |
@@ -573,9 +573,9 @@ from scripts: clone, start, stop and delete.
 | Base VM | macOS | Level | Created with |
 |---|---|---|---|
 | `fb-27-beta` | 27.4 beta (26D5036g) | Fully tested | `tart-create-base.sh` (2026-12-16, licence clicks needed, 5 minutes + 13 to settle), 120 GB disk; installer from betaprofile.dev, SHA-256 checked. Built on the SSD and copied to the FITS Blaster volume with `tart-copy-vm.py`. Replaced 27.3 beta 2 (26C5047e, 2026-11-25) |
-| `fb-27` | 27.3 (26C62) | Fully tested | `tart-create-base.sh` (2026-12-16, no clicks needed, 7 minutes + 15 to settle), 120 GB disk; general installer `UniversalMac_27.3_26C62_Restore.ipsw`, SHA-256 checked. Replaced 27.2.1 (26B131, 2026-11-25) |
-| `fb-26` | 26.7.4 (25G429) | Automatically tested | `--manual` from 26.6.2 (2026-10-15); resized to 120 GB (2026-10-28); upgraded with the full installer to 26.7.2 (2026-10-28) and 26.7.4 (2026-12-16), no clicks needed |
-| `fb-15` | 15.8.4 (24H326) | Automatically tested | `--manual` from 15.6.1 (2026-10-15); resized to 120 GB (2026-10-28); upgraded to 15.8.1 (2026-10-15), and with the full installer to 15.8.2 (2026-10-28) and 15.8.4 (2026-12-16), no clicks needed |
+| `fb-27` | 27.3.1 (26C91) | Fully tested | `tart-create-base.sh` (2026-12-22, no clicks needed, 5 minutes + 14 to settle), 120 GB disk; general installer `UniversalMac_27.3.1_26C91_Restore.ipsw`, SHA-256 checked. Replaced 27.3 (26C62, 2026-12-16) |
+| `fb-26` | 26.7.5 (25G450) | Automatically tested | `--manual` from 26.6.2 (2026-10-15); resized to 120 GB (2026-10-28); upgraded with the full installer to 26.7.2 (2026-10-28), 26.7.4 (2026-12-16) and 26.7.5 (2026-12-22), no clicks needed |
+| `fb-15` | 15.8.5 (24H350) | Automatically tested | `--manual` from 15.6.1 (2026-10-15); resized to 120 GB (2026-10-28); upgraded to 15.8.1 (2026-10-15), and with the full installer to 15.8.2 (2026-10-28), 15.8.4 (2026-12-16) and 15.8.5 (2026-12-22), no clicks needed |
 
 **Disk size: 120 GB** (since 2026-10-28; `tart-create-base.sh` uses it). An
 upgrade with Apple's full installer needs about 67 GB in the system container:
@@ -699,14 +699,14 @@ TART_HOME="/Volumes/FITS Blaster/Tart" tart rename fb-27-beta-new fb-27-beta
 `InstallAssistant.pkg` (about 15–18 GB, from swcdn.apple.com; Tom found the
 links for 26.7.2 and 15.8.2, and their version was checked in Apple's software
 catalog, `swscan.apple.com/content/catalogs/others/index-26-…merged-1.sucatalog`). Done this
-way for 26.7.2 and 15.8.2 on 2026-10-28, and for 26.7.4 and 15.8.4 on 2026-12-16, without clicks
+way for 26.7.2 and 15.8.2 on 2026-10-28, for 26.7.4 and 15.8.4 on 2026-12-16 and for 26.7.5 and 15.8.5 on 2026-12-22, without clicks
 (25–30 minutes to install, then about 10 to settle; the window may show a locked screen, which a clone of `fb-26` didn't have):
 
 ```
 export TART_HOME="/Volumes/FITS Blaster External/Tart"
 scripts/tart-resize-base.sh fb-26 fb-26-new 120        # disk smaller than 120 GB
 tart clone fb-26 fb-26-new                             # or this, if it is 120 GB already
-scripts/tart-upgrade-base.sh fb-26-new "$TART_HOME/ipsw/InstallAssistant_26.7.4_25G429.pkg" 26.7.4
+scripts/tart-upgrade-base.sh fb-26-new "$TART_HOME/ipsw/InstallAssistant_26.7.5_25G450.pkg" 26.7.5
 scripts/vm-smoke.sh --tart fb-26-new --tag <latest release tag> --quit
 tart delete fb-26; tart rename fb-26-new fb-26
 ```
