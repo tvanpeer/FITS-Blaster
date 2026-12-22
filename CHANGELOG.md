@@ -4,6 +4,20 @@ All notable changes to FITS Blaster are recorded here.
 
 ---
 
+## 2026-12-22 — 1.25 beta 1: zoom and hover in the session chart
+
+### Added
+- **Hover over the session chart** to see a frame's name, filter, state and measurements.
+- **Zoom the session chart** to separate crowded dots: header buttons, a pinch, ⌘ + scroll wheel, or the `.` and `,` keys. `/` shows all frames.
+- **Scroll a zoomed chart** with a sideways swipe, the scroll wheel, or `[` and `]`. The keys can be changed in Settings → Session Chart.
+- **Choose the column order for exports** in Settings → Export → Column Order.
+
+### Changed
+- **Narrow windows:** the toolbar shows icons instead of cut-off labels.
+- **Settings:** the hint for skipped folder names fits on one line.
+
+---
+
 ## 2026-12-02 — Export: choose the order of the FITS header columns
 
 ### Added
